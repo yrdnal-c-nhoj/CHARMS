@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Gallery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #e0e0e0 0%, #888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 3rem;
+            font-size: 1rem;
+        }
+        
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .movie-card {
+            background: #16213e;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #0f3460;
+        }
+        
+        .movie-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border-color: #e94560;
+        }
+        
+        .movie-thumbnail {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #0f3460;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .movie-thumbnail video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .movie-thumbnail .placeholder {
+            color: #555;
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 1rem;
+        }
+        
+        .play-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 52, 96, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .movie-card:hover .play-overlay {
+            opacity: 1;
+        }
+        
+        .play-button {
+            width: 64px;
+            height: 64px;
+            background: #e94560;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transform: scale(0.9);
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+        
+        .play-button:hover {
+            transform: scale(1);
+            background: #ff6b6b;
+        }
+        
+        .play-button svg {
+            width: 24px;
+            height: 24px;
+            margin-left: 3px;
+        }
+        
+        .movie-info {
+            padding: 1.25rem;
+        }
+        
+        .movie-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+        
+        .movie-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #888;
+        }
+        
+        .movie-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: #e94560;
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            background: #ff6b6b;
+        }
+        
+        .btn-secondary {
+            background: #0f3460;
+            color: #ccc;
+            border: 1px solid #1a1a2e;
+        }
+        
+        .btn-secondary:hover {
+            background: #1a1a2e;
+            color: #fff;
+        }
+        
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #555;
+        }
+        
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 600px) {
+            body {
+                padding: 1rem;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Movie Gallery</h1>
+        <p class="subtitle">Six short films generated from images</p>
+        
+        <div class="gallery" id="gallery">
+            <!-- Movie cards will be inserted here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // Configuration: Add your movie files here
+        const movies = [
+            {
+                id: 1,
+                title: "To lull suffering to sleep",
+                file: "movies/movie1.mp4",
+                poster: "movies/poster1.jpg",
+                duration: "1:15",
+                description: "To lull suffering to sleep"
+            },
+            {
+                id: 2,
+                title: "To enter the depths of the soul",
+                file: "movies/movie2.mp4",
+                poster: "movies/poster2.jpg",
+                duration: "1:30",
+                description: "To enter the depths of the soul"
+            },
+            {
+                id: 3,
+                title: "To awaken love",
+                file: "movies/movie3.mp4",
+                poster: "movies/poster3.jpg",
+                duration: "1:45",
+                description: "To awaken love"
+            },
+            {
+                id: 4,
+                title: "For the restoration of health",
+                file: "movies/movie4.mp4",
+                poster: "movies/poster4.jpg",
+                duration: "1:20",
+                description: "For the restoration of health"
+            },
+            {
+                id: 5,
+                title: "To conjure the image of the past",
+                file: "movies/movie5.mp4",
+                poster: "movies/poster5.jpg",
+                duration: "1:10",
+                description: "To conjure the image of the past"
+            },
+            {
+                id: 6,
+                title: "To call forth joy",
+                file: "movies/movie6.mp4",
+                poster: "movies/poster6.jpg",
+                duration: "1:25",
+                description: "To call forth joy"
+            }
+        ];
+
+        const gallery = document.getElementById('gallery');
+
+        function createMovieCard(movie) {
+            const card = document.createElement('article');
+            card.className = 'movie-card';
+            
+            // Check if video file exists by trying to load it
+            const hasVideo = true; // Will be determined by browser
+            
+            card.innerHTML = `
+                <div class="movie-thumbnail">
+                    ${movie.poster ? 
+                        `<img src="${movie.poster}" alt="${movie.title}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                         <div class="placeholder" style="display:none;">${movie.title}<br><small>${movie.duration}</small></div>` :
+                        `<div class="placeholder">${movie.title}<br><small>${movie.duration}</small></div>`
+                    }
+                    <div class="play-overlay">
+                        <button class="play-button" aria-label="Play ${movie.title}">
+                            <svg viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="movie-info">
+                    <h2 class="movie-title">${movie.title}</h2>
+                    <div class="movie-meta">
+                        <span>${movie.duration}</span>
+                        <span>MP4</span>
+                    </div>
+                    <div class="movie-actions">
+                        <a href="${movie.file}" class="btn btn-primary" target="_blank">Watch</a>
+                        <a href="${movie.file}" class="btn btn-secondary" download>Download</a>
+                    </div>
+                </div>
+            `;
+            
+            // Add click handler for play button
+            const playBtn = card.querySelector('.play-button');
+            playBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openVideoModal(movie);
+            });
+            
+            // Also play on thumbnail click
+            const thumbnail = card.querySelector('.movie-thumbnail');
+            thumbnail.addEventListener('click', () => openVideoModal(movie));
+            
+            return card;
+        }
+
+        function openVideoModal(movie) {
+            // Create modal overlay
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.95);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 1000;
+                padding: 1rem;
+            `;
+            
+            modal.innerHTML = `
+                <div style="width:100%;max-width:900px;position:relative;">
+                    <button onclick="this.closest('div').remove()" style="
+                        position:absolute;top:-40px;right:0;background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer;z-index:1001;
+                    ">&times;</button>
+                    <video controls autoplay style="width:100%;height:auto;border-radius:8px;">
+                        <source src="${movie.file}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+            `;
+            
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.remove();
+            });
+            
+            document.body.appendChild(modal);
+            
+            // Close on Escape key
+            const handleEscape = (e) => {
+                if (e.key === 'Escape') {
+                    modal.remove();
+                    document.removeEventListener('keydown', handleEscape);
+                }
+            };
+            document.addEventListener('keydown', handleEscape);
+        }
+
+        // Render all movies
+        movies.forEach(movie => {
+            gallery.appendChild(createMovieCard(movie));
+        });
+
+        // If no movies configured, show empty state
+        if (movies.length === 0) {
+            gallery.innerHTML = `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="2" y="2" width="20" height="20" rx="2.18"/>
+                        <line x1="7" y1="2" x2="7" y2="22"/>
+                        <line x1="17" y1="2" x2="17" y2="22"/>
+                        <line x1="2" y1="7" x2="22" y2="7"/>
+                        <line x1="2" y1="17" x2="22" y2="17"/>
+                    </svg>
+                    <p>No movies configured yet.</p>
+                    <p style="font-size:0.9rem;margin-top:0.5rem;">Edit <code>index.html</code> and add your movie files to the <code>movies/</code> folder.</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
