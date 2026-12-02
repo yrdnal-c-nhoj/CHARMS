@@ -2,7 +2,7 @@
 
 ## Structure
 ```
-LesCharmes/
+CHARMS/
 ├── index.html          # Main gallery page
 ├── movies/             # Place your video files here
 │   ├── movie1.mp4
@@ -21,7 +21,7 @@ LesCharmes/
 
 ## Deployment
 
-Simply upload the entire `LesCharmes` folder to any static hosting:
+Simply upload the entire `CHARMS` folder to any static hosting:
 - Netlify, Vercel, GitHub Pages
 - Any web server (Apache, Nginx)
 - Cloudflare Pages, AWS S3 + CloudFront
